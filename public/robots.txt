@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update DOMAIN in src/siteConfig.ts and re-run build to emit full sitemap URL.
+Sitemap: /sitemap.xml
