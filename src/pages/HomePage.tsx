@@ -246,7 +246,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             <p className="section-eyebrow mb-4">{HOME_COPY.problem.eyebrow}</p>
             <h2 className="section-h2 mb-5">
               Raw real-world data is{' '}
-              <span className="text-white font-semibold underline decoration-white/75 decoration-[2px] underline-offset-[6px]">
+              <span className="text-[var(--accent)]">
                 rarely usable
               </span>{' '}
               as it arrives.
@@ -292,7 +292,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             <p className="section-eyebrow mb-4">{HOME_COPY.ecosystem.eyebrow}</p>
             <h2 className="section-h2 mb-5">
               One spine connecting{' '}
-              <span className="text-white font-semibold underline decoration-white/75 decoration-[2px] underline-offset-[6px]">
+              <span className="text-[var(--accent)]">
                 collection, protection,
               </span>{' '}
               and preparation.
@@ -322,7 +322,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             <p className="section-eyebrow mb-4">{HOME_COPY.modules.eyebrow}</p>
             <h2 className="section-h2">
               Four focused modules.{' '}
-              <span className="text-white font-semibold underline decoration-white/75 decoration-[2px] underline-offset-[6px]">
+              <span className="text-[var(--accent)]">
                 Honest maturity.
               </span>
             </h2>
@@ -375,7 +375,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             <p className="section-eyebrow mb-4">{HOME_COPY.principles.eyebrow}</p>
             <h2 className="section-h2">
               Rules we build into{' '}
-              <span className="text-[#0A0A0A] font-semibold underline decoration-[#0A0A0A] decoration-[2px] underline-offset-[6px]">
+              <span className="text-[#0B6B33]">
                 the architecture.
               </span>
             </h2>
@@ -385,7 +385,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             {HOME_COPY.principles.items.map((item, idx) => (
               <Reveal key={item.index} delay={idx * 0.05}>
                 <div className="h-full border-t border-[var(--ink)] pt-6 flex flex-col">
-                  <span className="inline-flex items-center self-start rounded-full bg-[#0A0A0A] text-[#FFFFFF] px-3 py-1 font-mono-label text-[11px] font-medium mb-5">
+                  <span className="inline-flex items-center self-start rounded-full bg-[var(--accent)] text-[var(--accent-ink)] px-3 py-1 font-mono-label text-[11px] font-medium mb-5">
                     {item.index}
                   </span>
                   <h3 className="font-display text-[21px] md:text-[23px] font-medium tracking-[-0.025em] mb-3">
@@ -408,7 +408,7 @@ export function HomePage({ onOpenContact }: HomePageProps) {
             <p className="section-eyebrow mb-4">{HOME_COPY.statusBoard.eyebrow}</p>
             <h2 className="section-h2 mb-4">
               Current build state,{' '}
-              <span className="text-white font-semibold underline decoration-white/75 decoration-[2px] underline-offset-[6px]">
+              <span className="text-[var(--accent)]">
                 plainly stated.
               </span>
             </h2>

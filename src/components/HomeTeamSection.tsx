@@ -11,7 +11,7 @@ export function HomeTeamSection() {
           <p className="section-eyebrow mb-4">{HOME_COPY.teamRoadmap.eyebrow}</p>
           <h2 className="section-h2 mb-4">
             Small team.{' '}
-            <span className="text-white font-semibold underline decoration-white/75 decoration-[2px] underline-offset-[6px]">
+            <span className="text-[var(--accent)]">
               Deliberate build order.
             </span>
           </h2>
