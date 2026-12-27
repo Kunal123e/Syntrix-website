@@ -63,19 +63,14 @@ export const CONTACT_COPY = {
   ],
   submitLabel: 'Send enquiry',
   submittingLabel: 'Sending...',
-  successEndpoint: 'Thank you. Your enquiry was submitted.',
-  successMailto:
-    'Your email client has been opened with a prefilled message. Nothing was stored in your browser.',
-  placeholderEndpointNote:
-    'No form endpoint is configured yet. Email us directly at syntrix.techh@gmail.com to send this enquiry.',
-  errorFallback:
-    'Could not send the form right now. Please try again or reach out using the contact email in the footer.',
+  successEndpoint: 'Thanks. We have received your enquiry and will reply to the email you gave.',
+  errorFallback: 'We could not send this. Please email syntrix.techh@gmail.com instead.',
 }
 
 export const PRIVACY_NOTICE = {
   eyebrow: 'Syntrix Hub · Ahmedabad, Gujarat, India',
   title: 'Privacy Notice',
-  lastUpdated: 'Last updated: 25 December 2026',
+  lastUpdated: 'Last updated: 26 December 2026',
   sections: [
     {
       heading: '1. Who We Are',
@@ -91,15 +86,15 @@ export const PRIVACY_NOTICE = {
     },
     {
       heading: '4. How Information Is Processed',
-      body: 'The contact form opens a draft in your email app, which you send to us. We use Vercel for hosting and Gmail for email, and WhatsApp is run by Meta. These may process data outside India. We do not publish or sell your information.',
+      body: 'The contact form sends what you submit to Formspree, a form-processing service, which stores it and forwards it to our email. We also use Vercel for hosting and Gmail for email, and WhatsApp is run by Meta. These providers may process data outside India. We do not publish or sell your information.',
     },
     {
       heading: '5. Storage and Retention',
-      body: "We aim to keep enquiries for up to 12 months, unless longer is reasonably necessary for an ongoing discussion or legal obligation. Copies may remain in service providers' systems under their own practices.",
+      body: "We aim to keep enquiries for up to 12 months, unless longer is reasonably necessary for an ongoing discussion or legal obligation. We will delete enquiries from our Formspree account and email within that period or when you ask. Copies may remain in service providers' systems under their own practices.",
     },
     {
       heading: '6. Access and Security',
-      body: 'Only Krish Rangwani and Kunal Kumawat access enquiries. We aim to use reasonable technical and organisational safeguards.',
+      body: 'Only Krish Rangwani and Kunal Kumawat access enquiries, through our email and Formspree account. We aim to use reasonable technical and organisational safeguards.',
     },
     {
       heading: '7. Your Choices and Requests',

@@ -1,5 +1,5 @@
 export interface SiteConfig {
-  /** Primary contact email displayed in footer, privacy notice, and mailto fallback. */
+  /** Primary contact email displayed in footer, privacy notice, and contact-form error fallback. */
   EMAIL: string
   /** Optional WhatsApp number in international format without spaces, e.g. "9198XXXXXXXX". Leave empty or placeholder to hide link. */
   WHATSAPP: string
@@ -9,7 +9,7 @@ export interface SiteConfig {
   INSTAGRAM: string
   /** Optional GitHub URL — hidden automatically when empty. */
   GITHUB: string
-  /** Optional HTTPS form POST endpoint (e.g. Formspree). Leave empty to use prefilled mailto fallback. */
+  /** HTTPS form POST endpoint (Formspree). */
   FORM_ENDPOINT: string
   /** Canonical production domain without trailing slash, e.g. "https://syntrix.in". */
   DOMAIN: string
@@ -27,7 +27,7 @@ export const SITE_CONFIG: SiteConfig = {
   LINKEDIN: 'https://www.linkedin.com/company/143942497/',
   INSTAGRAM: 'https://www.instagram.com/syntrix.hub/',
   GITHUB: '',
-  FORM_ENDPOINT: '',
+  FORM_ENDPOINT: 'https://formspree.io/f/xeakvrln',
   DOMAIN: 'https://syntrix-domain-placeholder.example',
   SHOW_SYNX: true,
   LOGO_SRC: '/logo-640.webp',

@@ -20,17 +20,17 @@ A minimal, monochrome 5-page static website for **Syntrix** (`Syntrix Hub`) buil
 
 ## Edit Configuration (`src/siteConfig.ts`)
 
-All contact details and feature flags live in `src/siteConfig.ts` (currently left as placeholders):
+All contact details and feature flags live in `src/siteConfig.ts`:
 
-- `EMAIL` — displayed in footer, privacy notice, and used by the `mailto:` form fallback.
-- `WHATSAPP` — international format digits; shows `[TO CONFIRM]` while placeholder.
+- `EMAIL` — displayed in footer, privacy notice, and contact-form error fallback.
+- `WHATSAPP` — international format phone number (`+91 93285 34524`).
 - `LINKEDIN` / `INSTAGRAM` — external profile links.
 - `GITHUB` — optional; automatically hidden when empty (`''`).
-- `FORM_ENDPOINT` — optional HTTPS POST endpoint (e.g. Formspree). When empty, submitting opens a prefilled `mailto:` link (or shows a preview if `EMAIL` is still a placeholder).
+- `FORM_ENDPOINT` — Formspree HTTPS POST endpoint (`https://formspree.io/f/xeakvrln`). Submissions send JSON directly to Formspree; if a submission fails, the form keeps what the visitor typed and shows a `mailto:` link and Copy email button.
 - `DOMAIN` — production canonical origin (no trailing slash), used by `scripts/postbuild-seo.mjs` for per-route canonical URLs, Open Graph URLs, `sitemap.xml`, and `robots.txt`.
 - `SHOW_SYNX` — defaults to `true`. Setting it to `false` (or building with `SHOW_SYNX=false`) eliminates SYNX reward tabs, balances, table, callout box, and reward wording across `/b2c` at build time via `__SHOW_SYNX__`.
-- `LOGO_SRC` — defaults to `'/logo-640.webp'` (responsive AVIF/WebP `srcset` rendered with `mix-blend-mode: screen`; untouched original kept in `assets-original/logo.png`). To switch to a vector logo later, drop it into `/public/logo.svg` and change `LOGO_SRC` to `'/logo.svg'`.
-- `CBC_DEMO_VIDEO_SRC` — optional path to the 15-second CBC demo video (e.g. drop `cbc-demo.mp4` into `/public/` and set `'/cbc-demo.mp4'`). Leaves the `[15-SECOND DEMO VIDEO]` placeholder visible while empty.
+- `LOGO_SRC` — defaults to `'/logo-640.webp'` (responsive WebP `srcset` rendered with `mix-blend-mode: screen`; untouched original kept in `assets-original/logo.png`). To switch to a vector logo later, drop it into `/public/logo.svg` and change `LOGO_SRC` to `'/logo.svg'`.
+- `CBC_DEMO_VIDEO_SRC` — path to the CBC prototype demo video (`'/media/cbc-demo.mp4'` in `public/media/`).
 
 ---
 
@@ -113,13 +113,9 @@ syntrix-site/
 
 ---
 
-## `[TO CONFIRM]` Checklist Before Launch
+## Pre-Launch Checklist
 
-- [ ] Replace placeholder values in `src/siteConfig.ts`: `EMAIL`, `WHATSAPP`, `LINKEDIN`, `INSTAGRAM`, optional `GITHUB`, `FORM_ENDPOINT`, and `DOMAIN`.
-- [ ] Confirm live status of **Syntrix B2C** (currently marked `[TO CONFIRM]` on Home, Status Board, Ecosystem Diagram, and `/b2c`).
-- [ ] Add short bios and focus areas for **Krish Rangwani** and **Kunal Kumawat** (`src/content/home.ts`, `teamRoadmap.members`) and confirm Next roadmap phrasing.
-- [ ] Confirm live withdrawal/deletion workflow wording on `/b2c`.
-- [ ] Confirm Gujarati, Hindi, Sanskrit, English language support goals on `/b2b-pii-engine`.
-- [ ] Drop the real 15-second CBC demo video into `/public/` and set `CBC_DEMO_VIDEO_SRC` in `src/siteConfig.ts` (replaces `[15-SECOND DEMO VIDEO]`).
-- [ ] Have a qualified professional review and replace `[PRIVACY NOTICE: have a qualified professional review before launch]` and retention periods in `src/content/common.ts`.
-- [ ] Optionally add a vector logo at `/public/logo.svg` and update `LOGO_SRC` in `src/siteConfig.ts`.
+- [ ] Set production `DOMAIN` in `src/siteConfig.ts` (currently placeholder, emitting relative canonical/sitemap/robots URLs).
+- [ ] Remove `<meta name="robots" content="noindex, nofollow" />` in `index.html` when ready for search indexing.
+- [ ] Optionally set `GITHUB` or add a vector logo at `/public/logo.svg` and update `LOGO_SRC` in `src/siteConfig.ts`.
+- [ ] Have a qualified professional review the Privacy Notice (`src/content/common.ts`) as the B2C platform launches.

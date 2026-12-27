@@ -1,8 +1,8 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
-import { X, CheckCircle2 } from 'lucide-react'
+import { X, CheckCircle2, Copy, Check } from 'lucide-react'
 import { CONTACT_COPY, CONTACT_TOPICS } from '../content/common'
-import { SITE_CONFIG, isHttpUrl, isPlaceholder } from '../siteConfig'
+import { SITE_CONFIG, isHttpUrl } from '../siteConfig'
 import { PrimaryButton } from './Buttons'
 
 interface ContactFormProps {
@@ -32,9 +32,10 @@ export function ContactForm({
   const [isAdult, setIsAdult] = useState(false)
   const [honeypot, setHoneypot] = useState('')
 
+  const submittingRef = useRef(false)
   const [submitting, setSubmitting] = useState(false)
+  const [copiedEmail, setCopiedEmail] = useState(false)
   const [statusMessage, setStatusMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  const [mailtoPreview, setMailtoPreview] = useState<string | null>(null)
 
   useEffect(() => {
     if (initialTopic) setTopic(initialTopic)
@@ -43,14 +44,37 @@ export function ContactForm({
   const requiresAgeCheck = topic === 'Contributor waitlist'
   const cbcFieldsVisible = showCbcFields || topic === 'CBC report automation pilot'
 
+  const resetForm = () => {
+    setName('')
+    setOrg('')
+    setRole('')
+    setCity('')
+    setPhone('')
+    setEmail('')
+    setVolumeRange(CONTACT_COPY.volumeOptions[0])
+    setCurrentTool('')
+    setMessage('')
+    setConsent(false)
+    setIsAdult(false)
+    setHoneypot('')
+  }
+
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText(SITE_CONFIG.EMAIL).then(() => {
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 1800)
+    }).catch(() => {})
+  }
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (submittingRef.current) return
     setStatusMessage(null)
-    setMailtoPreview(null)
 
     // Silent honeypot discard for automated bots
     if (honeypot.trim().length > 0) {
       setStatusMessage({ kind: 'ok', text: CONTACT_COPY.successEndpoint })
+      resetForm()
       return
     }
 
@@ -64,74 +88,47 @@ export function ContactForm({
       return
     }
 
-    const payload = {
+    const payload: Record<string, string> = {
       name: name.trim(),
       organisation: org.trim(),
       role: role.trim(),
       city: city.trim(),
-      phoneOrWhatsApp: phone.trim(),
+      phone: phone.trim(),
       email: email.trim(),
       topic,
-      ...(cbcFieldsVisible ? { volumeRange, currentTool: currentTool.trim() } : {}),
-      ...(requiresAgeCheck ? { ageConfirmed18Plus: true } : {}),
+      ...(cbcFieldsVisible
+        ? { volume: volumeRange, current_tool: currentTool.trim() }
+        : {}),
       message: message.trim(),
+      consent: 'yes',
+      ...(requiresAgeCheck ? { age_confirmed: 'yes' } : {}),
+      _subject: `Syntrix enquiry: ${topic}`,
     }
 
-    if (isHttpUrl(SITE_CONFIG.FORM_ENDPOINT)) {
-      setSubmitting(true)
-      try {
-        const res = await fetch(SITE_CONFIG.FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        })
-        if (!res.ok) throw new Error('Non-OK response')
-        setStatusMessage({ kind: 'ok', text: CONTACT_COPY.successEndpoint })
-        setName('')
-        setOrg('')
-        setRole('')
-        setCity('')
-        setPhone('')
-        setEmail('')
-        setCurrentTool('')
-        setMessage('')
-        setConsent(false)
-        setIsAdult(false)
-      } catch {
-        setStatusMessage({ kind: 'error', text: CONTACT_COPY.errorFallback })
-      } finally {
-        setSubmitting(false)
-      }
+    if (!isHttpUrl(SITE_CONFIG.FORM_ENDPOINT)) {
+      setStatusMessage({ kind: 'error', text: CONTACT_COPY.errorFallback })
       return
     }
 
-    // Mailto fallback (no browser storage)
-    const subject = `[Syntrix Enquiry] ${topic} — ${name.trim() || org.trim()}`
-    const lines = [
-      `Name: ${payload.name}`,
-      `Lab / Organisation: ${payload.organisation}`,
-      `Role: ${payload.role}`,
-      `City: ${payload.city}`,
-      `Phone / WhatsApp: ${payload.phoneOrWhatsApp}`,
-      `Email: ${payload.email}`,
-      `Topic: ${payload.topic}`,
-      ...(cbcFieldsVisible
-        ? [`Volume range: ${volumeRange}`, `Current tool: ${currentTool.trim() || 'Not specified'}`]
-        : []),
-      ...(requiresAgeCheck ? ['Age confirmation: 18 or older confirmed'] : []),
-      '',
-      'Message:',
-      payload.message,
-    ]
-    const body = lines.join('\n')
-
-    if (!isPlaceholder(SITE_CONFIG.EMAIL)) {
-      const href = `mailto:${SITE_CONFIG.EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-      window.location.href = href
-      setStatusMessage({ kind: 'ok', text: CONTACT_COPY.successMailto })
-    } else {
-      setMailtoPreview(body)
-      setStatusMessage({ kind: 'ok', text: CONTACT_COPY.placeholderEndpointNote })
+    submittingRef.current = true
+    setSubmitting(true)
+    try {
+      const res = await fetch(SITE_CONFIG.FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!res.ok) {
+        setStatusMessage({ kind: 'error', text: CONTACT_COPY.errorFallback })
+        return
+      }
+      setStatusMessage({ kind: 'ok', text: CONTACT_COPY.successEndpoint })
+      resetForm()
+    } catch {
+      setStatusMessage({ kind: 'error', text: CONTACT_COPY.errorFallback })
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
     }
   }
 
@@ -147,7 +144,7 @@ export function ContactForm({
         <input
           id="syntrix-hp-field"
           type="text"
-          name="website_url"
+          name="_gotcha"
           tabIndex={-1}
           autoComplete="off"
           value={honeypot}
@@ -162,6 +159,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-name"
+            name="name"
             type="text"
             required
             autoComplete="name"
@@ -178,6 +176,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-org"
+            name="organisation"
             type="text"
             required
             autoComplete="organization"
@@ -194,6 +193,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-role"
+            name="role"
             type="text"
             required
             value={role}
@@ -209,6 +209,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-city"
+            name="city"
             type="text"
             required
             autoComplete="address-level2"
@@ -225,6 +226,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-phone"
+            name="phone"
             type="tel"
             required
             autoComplete="tel"
@@ -241,6 +243,7 @@ export function ContactForm({
           </label>
           <input
             id="cf-email"
+            name="email"
             type="email"
             required
             autoComplete="email"
@@ -258,6 +261,7 @@ export function ContactForm({
         </label>
         <select
           id="cf-topic"
+          name="topic"
           required
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -279,6 +283,7 @@ export function ContactForm({
             </label>
             <select
               id="cf-volume"
+              name="volume"
               value={volumeRange}
               onChange={(e) => setVolumeRange(e.target.value)}
               className={inputClass}
@@ -296,6 +301,7 @@ export function ContactForm({
             </label>
             <input
               id="cf-tool"
+              name="current_tool"
               type="text"
               value={currentTool}
               onChange={(e) => setCurrentTool(e.target.value)}
@@ -315,6 +321,7 @@ export function ContactForm({
         </label>
         <textarea
           id="cf-message"
+          name="message"
           rows={4}
           required
           value={message}
@@ -329,6 +336,7 @@ export function ContactForm({
           <label className="flex items-start gap-3 cursor-pointer text-[14px] text-[#D4D4D4]">
             <input
               type="checkbox"
+              name="age_confirmed"
               required
               checked={isAdult}
               onChange={(e) => setIsAdult(e.target.checked)}
@@ -341,6 +349,7 @@ export function ContactForm({
         <label className="flex items-start gap-3 cursor-pointer text-[14px] text-[#D4D4D4]">
           <input
             type="checkbox"
+            name="consent"
             required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
@@ -361,7 +370,7 @@ export function ContactForm({
       </div>
 
       <div className="pt-2 flex flex-wrap items-center gap-4">
-        <PrimaryButton type="submit" disabled={submitting}>
+        <PrimaryButton type="submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? CONTACT_COPY.submittingLabel : CONTACT_COPY.submitLabel}
         </PrimaryButton>
         <span className="font-mono-label text-[10px] text-[#8A8A8A]">
@@ -372,7 +381,7 @@ export function ContactForm({
       {statusMessage && (
         <div
           role="status"
-          className={`rounded-[14px] border px-4 py-3 text-[14px] ${
+          className={`rounded-[14px] border px-4 py-3 text-[14px] space-y-2.5 ${
             statusMessage.kind === 'ok'
               ? 'border-[#737373] bg-[#0C0C0C] text-[#F5F5F5]'
               : 'border-dashed border-[#A3A3A3] bg-black text-[#E5E5E5]'
@@ -384,10 +393,27 @@ export function ContactForm({
             )}
             <span>{statusMessage.text}</span>
           </div>
-          {mailtoPreview && (
-            <pre className="mt-3 max-h-40 overflow-auto rounded-[10px] border border-[#262626] bg-black p-3 font-mono text-[11px] text-[#B5B5B5] whitespace-pre-wrap">
-              {mailtoPreview}
-            </pre>
+          {statusMessage.kind === 'error' && (
+            <div className="flex flex-wrap items-center gap-3 pt-0.5">
+              <a
+                href={`mailto:${SITE_CONFIG.EMAIL}`}
+                className="text-[13px] text-[#F5F5F5] underline underline-offset-4 decoration-[#737373] hover:decoration-white"
+              >
+                {SITE_CONFIG.EMAIL}
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#3A3A3A] bg-[#070707] px-3 py-1 font-mono-label text-[10px] text-[#F5F5F5] hover:border-white/60 transition-colors cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <Check className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3 h-3" aria-hidden="true" />
+                )}
+                {copiedEmail ? 'Copied' : 'Copy email'}
+              </button>
+            </div>
           )}
         </div>
       )}
